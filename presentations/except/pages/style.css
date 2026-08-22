@@ -40,6 +40,15 @@ motion-canvas-player {
   box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
 }
 
+motion-canvas-player::part(overlay) {
+  opacity: 0 !important;
+  background: transparent !important;
+}
+
+motion-canvas-player::part(play-button) {
+  display: none;
+}
+
 .help {
   position: fixed;
   right: 20px;
