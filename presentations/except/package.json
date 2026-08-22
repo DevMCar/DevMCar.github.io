@@ -1,0 +1,25 @@
+{
+  "name": "except",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "start": "vite",
+    "serve": "vite",
+    "build": "tsc && vite build",
+    "build:pages": "tsc && vite build --config vite.project.config.ts && vite build --config vite.pages.config.ts",
+    "preview:pages": "vite preview --config vite.pages.config.ts"
+  },
+  "dependencies": {
+    "@lezer/cpp": "^1.1.6",
+    "@motion-canvas/2d": "^3.17.2",
+    "@motion-canvas/core": "^3.17.2",
+    "@motion-canvas/ffmpeg": "^1.1.0",
+    "@motion-canvas/player": "^3.17.2"
+  },
+  "devDependencies": {
+    "@motion-canvas/ui": "^3.17.2",
+    "@motion-canvas/vite-plugin": "^3.17.2",
+    "typescript": "^5.2.2",
+    "vite": "^4.0.0"
+  }
+}
