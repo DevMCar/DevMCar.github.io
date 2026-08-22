@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font-family: Inter, Arial, sans-serif;
-  background: #020617;
+  background: #050505;
 }
 
 * {
@@ -19,8 +19,8 @@ body {
   min-height: 100vh;
   overflow: hidden;
   background:
-    radial-gradient(circle at top, #172554 0, transparent 42%),
-    #020617;
+    radial-gradient(circle at top, #211d17 0, transparent 42%),
+    #050505;
 }
 
 .presentation {
@@ -65,8 +65,8 @@ kbd {
   border: 1px solid #475569;
   border-radius: 5px;
   color: #e2e8f0;
-  background: #0f172a;
-  box-shadow: 0 2px 0 #020617;
+  background: #191611;
+  box-shadow: 0 2px 0 #050505;
 }
 
 @media (max-width: 700px) {

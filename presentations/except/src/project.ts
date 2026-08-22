@@ -2,7 +2,8 @@ import {makeProject} from '@motion-canvas/core';
 
 import intro from './scenes/intro?scene';
 import motivation from './scenes/motivation?scene';
+import ideal from './scenes/ideal?scene';
 
 export default makeProject({
-  scenes: [intro, motivation],
+  scenes: [intro, motivation, ideal],
 });
