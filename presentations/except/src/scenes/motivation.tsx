@@ -2,6 +2,7 @@ import {
   Code,
   Node,
   Rect,
+  Txt,
   insert,
   lines,
   makeScene2D,
@@ -71,17 +72,29 @@ Texture loadTexture(std::string_view path) {
 function fitCodeFontSize(source: string) {
   const codeLines = source.split('\n');
   const longestLine = Math.max(...codeLines.map(line => line.length), 1);
-  const sizeByWidth = 680 / (longestLine * 0.62);
+  const sizeByWidth = 820 / (longestLine * 0.62);
   const sizeByHeight = 300 / (codeLines.length * 1.25);
 
   return Math.max(16, Math.min(25, sizeByWidth, sizeByHeight));
 }
 
 const variants = [
-  'return-code',
-  'special-value',
-  'fallback',
-  'abort',
+  {
+    id: 'return-code',
+    title: 'Код возврата',
+  },
+  {
+    id: 'special-value',
+    title: 'Специальное значение',
+  },
+  {
+    id: 'fallback',
+    title: 'Запасной результат',
+  },
+  {
+    id: 'abort',
+    title: 'Завершение программы',
+  },
 ] as const;
 
 const cardPositions: [number, number][] = [
@@ -241,6 +254,7 @@ const transformations = [
 
 export default makeScene2D(function* (view) {
   const cards = createRefArray<Rect>();
+  const cardTitles = createRefArray<Txt>();
   const codes = createRefArray<Code>();
 
   view.fill(colors.background);
@@ -259,15 +273,11 @@ export default makeScene2D(function* (view) {
       />
 
       <Node y={65}>
-        {variants.map((_, index) => (
+        {variants.map((variant, index) => (
           <Rect
             ref={cards}
-            layout
-            alignItems={'start'}
-            justifyContent={'center'}
             width={760}
             height={360}
-            padding={24}
             position={cardPositions[index]}
             radius={24}
             fill={colors.panel}
@@ -277,10 +287,21 @@ export default makeScene2D(function* (view) {
             scale={0.92}
             clip
           >
+            <SubtitleText
+              ref={cardTitles}
+              text={variant.title}
+              y={-135}
+              width={712}
+              height={42}
+              fontSize={27}
+              textAlign={'left'}
+              opacity={0}
+            />
+
             <CppCode
               ref={codes}
               code={initialCode}
-              width={'100%'}
+              width={736}
               fontSize={fitCodeFontSize(initialCode)}
             />
           </Rect>
@@ -302,27 +323,29 @@ export default makeScene2D(function* (view) {
   );
 
   for (let index = 0; index < variants.length; index++) {
-    const variantId = variants[index];
+    const variant = variants[index];
     const otherCards = cards.filter((_, cardIndex) => cardIndex !== index);
 
-    yield* beginSlide(`${variantId}-focus`);
+    yield* beginSlide(`${variant.id}-focus`);
 
     cards[index].zIndex(10);
 
     yield* all(
       cards[index].position([0, 0], 0.6),
       cards[index].scale(1.35, 0.6),
+      cardTitles[index].opacity(1, 0.45),
       ...otherCards.map(card => card.opacity(0.12, 0.4)),
     );
 
-    yield* beginSlide(`${variantId}-change`);
+    yield* beginSlide(`${variant.id}-change`);
 
     yield* all(
       codes[index].fontSize(fitCodeFontSize(finalCodes[index]), 1.5),
+      codes[index].y(30, 1.5),
       transformations[index](codes[index]),
     );
 
-    yield* beginSlide(`${variantId}-back`);
+    yield* beginSlide(`${variant.id}-back`);
 
     yield* all(
       codes[index].selection(lines(0, Infinity), 0.3),

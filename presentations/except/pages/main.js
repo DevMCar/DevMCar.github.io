@@ -5,6 +5,7 @@ const playerElement = document.querySelector('#player');
 let controller = null;
 let paused = true;
 let started = false;
+let navigating = false;
 
 function synchronizePlayerState(state) {
   paused = state.paused;
@@ -45,6 +46,29 @@ function togglePresentation() {
   }
 }
 
+function advancePresentation() {
+  if (paused) {
+    togglePresentation();
+  }
+}
+
+async function showPreviousSlide() {
+  if (!controller || navigating) {
+    return;
+  }
+
+  navigating = true;
+
+  try {
+    controller.togglePlayback(false);
+    await controller.playback.goBack();
+    controller.requestRender();
+    started = controller.playback.frame > 0;
+  } finally {
+    navigating = false;
+  }
+}
+
 async function toggleFullscreen() {
   if (document.fullscreenElement) {
     await document.exitFullscreen();
@@ -70,9 +94,19 @@ customElements.whenDefined('motion-canvas-player').then(() => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.code === 'Space' || event.code === 'ArrowRight') {
+  if (event.code === 'Space') {
     event.preventDefault();
     togglePresentation();
+  }
+
+  if (event.code === 'ArrowRight') {
+    event.preventDefault();
+    advancePresentation();
+  }
+
+  if (event.code === 'ArrowLeft') {
+    event.preventDefault();
+    void showPreviousSlide();
   }
 
   if (event.code === 'KeyF') {
