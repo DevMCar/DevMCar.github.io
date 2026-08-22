@@ -16,11 +16,16 @@ import {
 } from '@motion-canvas/core';
 
 import {
-  colors,
   CppCode,
-  SubtitleText,
-  TitleText,
 } from '../common';
+import {
+  NewspaperSheet,
+  NoirBackground,
+  RubberStamp,
+  TypewriterText,
+  noirColors,
+  noirFonts,
+} from '../noir';
 
 const initialCode = `\
 Texture loadTexture(std::string_view path) {
@@ -72,10 +77,10 @@ Texture loadTexture(std::string_view path) {
 function fitCodeFontSize(source: string) {
   const codeLines = source.split('\n');
   const longestLine = Math.max(...codeLines.map(line => line.length), 1);
-  const sizeByWidth = 820 / (longestLine * 0.62);
-  const sizeByHeight = 300 / (codeLines.length * 1.25);
+  const sizeByWidth = 610 / (longestLine * 0.62);
+  const sizeByHeight = 240 / (codeLines.length * 1.25);
 
-  return Math.max(16, Math.min(25, sizeByWidth, sizeByHeight));
+  return Math.max(14, Math.min(24, sizeByWidth, sizeByHeight));
 }
 
 const variants = [
@@ -103,6 +108,8 @@ const cardPositions: [number, number][] = [
   [-405, 195],
   [405, 195],
 ];
+
+const cardRotations = [-1.8, 1.3, 1.1, -1.5] as const;
 
 function* showReturnCode(code: Code) {
   yield* code.selection(lines(0), 0.25);
@@ -257,54 +264,85 @@ export default makeScene2D(function* (view) {
   const cardTitles = createRefArray<Txt>();
   const codes = createRefArray<Code>();
 
-  view.fill(colors.background);
+  view.fill(noirColors.background);
 
   view.add(
     <>
-      <TitleText
+      <NoirBackground darkness={0.2} />
+
+      <Txt
         text={'Как сообщить об ошибке?'}
         y={-465}
+        fill={noirColors.lightText}
+        fontFamily={noirFonts.newspaper}
+        fontSize={64}
+        fontWeight={700}
+        shadowColor={'#000000'}
+        shadowBlur={12}
       />
 
-      <SubtitleText
+      <TypewriterText
         text={'Что должна сделать loadTexture, если файл не открылся?'}
         y={-385}
-        fontSize={34}
+        fill={noirColors.lightText}
+        fontSize={27}
+        letterSpacing={1}
       />
 
       <Node y={65}>
         {variants.map((variant, index) => (
-          <Rect
+          <NewspaperSheet
             ref={cards}
             width={760}
             height={360}
             position={cardPositions[index]}
-            radius={24}
-            fill={colors.panel}
-            stroke={colors.accent}
-            lineWidth={3}
+            rotation={cardRotations[index]}
             opacity={0}
             scale={0.92}
-            clip
           >
-            <SubtitleText
+            <TypewriterText
               ref={cardTitles}
               text={variant.title}
-              y={-135}
-              width={712}
+              x={-72}
+              y={-146}
+              width={560}
               height={42}
-              fontSize={27}
+              fill={noirColors.ink}
+              fontSize={24}
+              fontWeight={700}
+              letterSpacing={2}
               textAlign={'left'}
               opacity={0}
             />
 
-            <CppCode
-              ref={codes}
-              code={initialCode}
-              width={736}
-              fontSize={fitCodeFontSize(initialCode)}
+            <RubberStamp
+              text={`№ ${String(index + 1).padStart(2, '0')}`}
+              width={128}
+              height={52}
+              x={286}
+              y={-144}
+              rotation={index % 2 === 0 ? -5 : 4}
+              lineWidth={4}
             />
-          </Rect>
+
+            <Rect
+              width={724}
+              height={286}
+              y={28}
+              fill={'#10110f'}
+              radius={3}
+              clip
+              shadowColor={'#00000088'}
+              shadowBlur={10}
+            >
+              <CppCode
+                ref={codes}
+                code={initialCode}
+                width={650}
+                fontSize={fitCodeFontSize(initialCode)}
+              />
+            </Rect>
+          </NewspaperSheet>
         ))}
       </Node>
     </>,
@@ -333,6 +371,7 @@ export default makeScene2D(function* (view) {
     yield* all(
       cards[index].position([0, 0], 0.6),
       cards[index].scale(1.35, 0.6),
+      cards[index].rotation(0, 0.6),
       cardTitles[index].opacity(1, 0.45),
       ...otherCards.map(card => card.opacity(0.12, 0.4)),
     );
@@ -351,6 +390,7 @@ export default makeScene2D(function* (view) {
       codes[index].selection(lines(0, Infinity), 0.3),
       cards[index].position(cardPositions[index], 0.6),
       cards[index].scale(1, 0.6),
+      cards[index].rotation(cardRotations[index], 0.6),
       ...otherCards.map(card => card.opacity(1, 0.4)),
     );
 

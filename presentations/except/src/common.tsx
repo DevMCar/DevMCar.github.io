@@ -12,18 +12,18 @@ import {parser} from '@lezer/cpp';
 const cppHighlighter = new LezerHighlighter(parser);
 
 export const colors = {
-  background: '#0f172a',
-  panel: '#111827',
-  text: '#f8fafc',
-  muted: '#94a3b8',
-  accent: '#38bdf8',
-  warning: '#fbbf24',
-  error: '#fb7185',
-  success: '#4ade80',
+  background: '#050505',
+  panel: '#11100e',
+  text: '#eadfca',
+  muted: '#786f61',
+  accent: '#8d2424',
+  warning: '#80611f',
+  error: '#8d2424',
+  success: '#2f6b43',
 } as const;
 
 export const fonts = {
-  regular: 'Inter, Arial, sans-serif',
+  regular: 'Georgia, Times New Roman, serif',
   code: 'JetBrains Mono, Consolas, monospace',
 } as const;
 

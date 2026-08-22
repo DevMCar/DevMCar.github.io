@@ -1,4 +1,11 @@
-import {Layout, makeScene2D, Node, Rect, Txt} from '@motion-canvas/2d';
+import {
+  Circle,
+  Line,
+  Node,
+  Rect,
+  Txt,
+  makeScene2D,
+} from '@motion-canvas/2d';
 import {
   all,
   beginSlide,
@@ -7,14 +14,21 @@ import {
   sequence,
 } from '@motion-canvas/core';
 
-import {
-  BodyText,
-  colors,
-  MediaPlaceholder,
-  SubtitleText,
-  TitleText,
-} from '../common';
 import eriarsLogo from '../assets/eriars-logo.png';
+import {
+  DossierPage,
+  EvidenceBoard,
+  EvidencePhoto,
+  EvidenceThread,
+  NewspaperSheet,
+  NewspaperText,
+  NoirBackground,
+  RoundSeal,
+  RubberStamp,
+  TypewriterText,
+  noirColors,
+  noirFonts,
+} from '../noir';
 
 const planItems = [
   'Что такое исключения и зачем они нужны',
@@ -23,159 +37,337 @@ const planItems = [
   'Пример из реального проекта',
 ];
 
-const aboutItems = [
-  'Иван Макаров',
-  'С 2021 работаю в игровой индустрии с UE5 и C++',
-  'Обучаю разработчиков и являюсь старшим разработчиком команды Eriars',
+const planNotePositions: [number, number][] = [
+  [-500, -95],
+  [475, -75],
+  [-430, 215],
+  [485, 225],
 ];
 
+const planNoteRotations = [-2.2, 1.6, 1.4, -1.8];
+
+const planThreadPoints: [number, number][] = [
+  [0, -225],
+  [-500, -170],
+  [475, -150],
+  [-430, 140],
+  [485, 150],
+];
+
+const dossierFields = [
+  ['ИМЯ', 'Иван Макаров'],
+  ['СТАЖ', 'игровая индустрия с 2021 года'],
+  ['СПЕЦИАЛИЗАЦИЯ', 'C++ / Unreal Engine 5'],
+  ['ДОЛЖНОСТЬ', 'старший разработчик Eriars'],
+  ['ДЕЯТЕЛЬНОСТЬ', 'обучение разработчиков'],
+] as const;
+
 export default makeScene2D(function* (view) {
-  const title = createRef<Txt>();
+  const titleSheet = createRef<Rect>();
   const subtitle = createRef<Txt>();
-  const content = createRef<Node>();
-  const planItemRefs = createRefArray<Txt>();
+  const planLayer = createRef<Node>();
+  const planNotes = createRefArray<Rect>();
+  const planThreadGroups = createRefArray<Node>();
+  const planThreads = createRefArray<Line>();
+  const aboutDossier = createRef<Rect>();
   const aboutItemRefs = createRefArray<Txt>();
   const aboutMedia = createRef<Rect>();
+  const aboutStamp = createRef<Rect>();
+  const aboutSeal = createRef<Circle>();
+  const signature = createRef<Txt>();
 
-  view.fill(colors.background);
+  view.fill(noirColors.background);
 
-  // Постоянный каркас сцены. Содержимое слайдов добавляется в content.
   view.add(
     <>
-      <TitleText
-        ref={title}
-        text={'Исключения в C++'}
-        opacity={0}
-        scale={0.85}
-      />
+      <NoirBackground darkness={0.18} />
+      <EvidenceBoard width={1810} height={1010} />
 
-      <SubtitleText
-        ref={subtitle}
-        text={'Обработка ошибок без потери контроля'}
-        y={100}
+      <NewspaperSheet
+        ref={titleSheet}
+        width={1180}
+        height={230}
+        y={-650}
+        rotation={-4}
         opacity={0}
-      />
+        scale={0.86}
+      >
+        <TypewriterText
+          text={'УЧЕБНОЕ ДЕЛО № 01  •  ЯЗЫК C++'}
+          width={1010}
+          y={-82}
+          fontSize={17}
+          letterSpacing={4}
+          textAlign={'left'}
+        />
+        <Rect
+          width={1010}
+          height={3}
+          y={-55}
+          fill={noirColors.ink}
+          opacity={0.75}
+        />
+        <NewspaperText
+          text={'ИСКЛЮЧЕНИЯ В C++'}
+          width={1010}
+          y={-5}
+          fontSize={65}
+          fontWeight={700}
+          letterSpacing={2}
+          textAlign={'center'}
+        />
+        <TypewriterText
+          ref={subtitle}
+          text={'Обработка ошибок без потери контроля'}
+          width={930}
+          y={66}
+          fill={noirColors.ink}
+          fontSize={22}
+          fontWeight={700}
+          letterSpacing={2}
+          textAlign={'center'}
+          opacity={0}
+        />
+        <RubberStamp
+          text={'C++'}
+          width={150}
+          height={58}
+          x={455}
+          y={68}
+          rotation={-8}
+        />
 
-      <Node ref={content} />
+        {[-490, 490].map(x => (
+          <Node x={x} y={-105}>
+            <Circle
+              size={25}
+              fill={noirColors.red}
+              shadowColor={'#000000aa'}
+              shadowBlur={9}
+            />
+            <Circle
+              size={8}
+              x={-3}
+              y={-3}
+              fill={'#e0a097'}
+              opacity={0.78}
+            />
+          </Node>
+        ))}
+      </NewspaperSheet>
+
+      <Node ref={planLayer}>
+        {planItems.map((text, index) => (
+          <NewspaperSheet
+            ref={planNotes}
+            width={610}
+            height={150}
+            position={planNotePositions[index]}
+            rotation={planNoteRotations[index]}
+            opacity={0}
+            scale={0.82}
+          >
+            <TypewriterText
+              text={`ДЕЛО № ${String(index + 1).padStart(2, '0')}`}
+              width={520}
+              y={-49}
+              fill={noirColors.fadedInk}
+              fontSize={15}
+              fontWeight={700}
+              letterSpacing={4}
+              textAlign={'left'}
+            />
+            <Rect
+              width={520}
+              height={2}
+              y={-27}
+              fill={noirColors.ink}
+              opacity={0.45}
+            />
+            <NewspaperText
+              text={text}
+              width={520}
+              y={22}
+              fill={noirColors.ink}
+              fontSize={27}
+              fontWeight={700}
+              lineHeight={36}
+              textAlign={'center'}
+              textWrap
+            />
+          </NewspaperSheet>
+        ))}
+
+        {planItems.map((_, index) => (
+          <EvidenceThread
+            ref={planThreadGroups}
+            lineRef={planThreads}
+            points={[
+              planThreadPoints[index],
+              planThreadPoints[index + 1],
+            ]}
+            pinStyle={'pushpin'}
+            threadWidth={5}
+            pinSize={18}
+            opacity={0}
+            end={0}
+          />
+        ))}
+      </Node>
+
+      <DossierPage
+        ref={aboutDossier}
+        width={1500}
+        height={800}
+        y={55}
+        folderColor={'#947043'}
+        tabWidth={320}
+        rotation={-4}
+        opacity={0}
+        scale={0.92}
+      >
+        <RubberStamp
+          ref={aboutStamp}
+          text={'ДОСЬЕ № 21'}
+          width={650}
+          height={132}
+          x={225}
+          y={-245}
+          rotation={-8}
+          opacity={0}
+        />
+
+        <EvidencePhoto
+          ref={aboutMedia}
+          src={eriarsLogo}
+          caption={'КОМАНДА ERIARS'}
+          width={350}
+          height={245}
+          x={-490}
+          y={-220}
+          rotation={-6}
+          opacity={0}
+          scale={0.9}
+        />
+
+        <TypewriterText
+          ref={aboutItemRefs}
+          text={'АНКЕТНЫЕ ДАННЫЕ'}
+          width={800}
+          x={230}
+          y={-105}
+          fill={noirColors.ink}
+          fontSize={22}
+          fontWeight={700}
+          letterSpacing={4}
+          textAlign={'left'}
+          opacity={0}
+        />
+        <Rect
+          width={820}
+          height={3}
+          x={200}
+          y={-72}
+          fill={noirColors.ink}
+          opacity={0.55}
+        />
+
+        {dossierFields.map(([label, value], index) => (
+          <TypewriterText
+            ref={aboutItemRefs}
+            text={`${label.padEnd(16, ' ')}:  ${value}`}
+            width={1160}
+            x={30}
+            y={-28 + index * 61}
+            fill={noirColors.ink}
+            fontSize={27}
+            textAlign={'left'}
+            opacity={0}
+          />
+        ))}
+
+        <RoundSeal
+          ref={aboutSeal}
+          size={178}
+          topText={'КОМАНДА ERIARS'}
+          bottomText={'РАЗРАБОТКА'}
+          monogram={'E'}
+          x={525}
+          y={270}
+          rotation={11}
+          color={noirColors.ink}
+          opacity={0}
+          scale={1.25}
+        />
+        <Txt
+          ref={signature}
+          text={'И. Макаров'}
+          x={245}
+          y={292}
+          fill={noirColors.ink}
+          fontFamily={noirFonts.handwritten}
+          fontSize={43}
+          rotation={-5}
+          opacity={0}
+        />
+        <Rect
+          width={420}
+          height={2}
+          x={245}
+          y={325}
+          fill={noirColors.ink}
+          opacity={0.5}
+        />
+      </DossierPage>
     </>,
   );
 
   yield* beginSlide('title');
 
   yield* all(
-    title().opacity(1, 0.8),
-    title().scale(1, 0.8),
+    titleSheet().opacity(1, 0.65),
+    titleSheet().y(-340, 0.75),
+    titleSheet().scale(1, 0.75),
+    titleSheet().rotation(-1.2, 0.75),
   );
-  yield* subtitle().opacity(1, 0.6);
+  yield* subtitle().opacity(1, 0.5);
 
   yield* beginSlide('plan');
 
-  const plan = (
-    <Layout
-      layout
-      direction={'column'}
-      alignItems={'center'}
-      gap={20}
-      y={80}
-    >
-      {planItems.map(text => (
-        <BodyText
-          ref={planItemRefs}
-          text={`- ${text}`}
-          opacity={0}
-        />
-      ))}
-    </Layout>
-  );
-
-  content().add(plan);
-
-  yield* all(
-    title().y(-350, 0.8),
-    subtitle().opacity(0, 0.4),
-  );
   yield* sequence(
-    0.18,
-    ...planItemRefs.map(item => item.opacity(1, 0.45)),
+    0.22,
+    ...planNotes.map((note, index) => all(
+      note.opacity(1, 0.35),
+      note.scale(1, 0.45),
+      planThreadGroups[index].opacity(1, 0.12),
+      planThreads[index].end(1, 0.55),
+    )),
   );
 
   yield* beginSlide('about');
 
   yield* all(
-    title().opacity(0, 0.3),
-    plan.opacity(0, 0.3),
+    titleSheet().opacity(0, 0.3),
+    planLayer().opacity(0, 0.3),
   );
-  plan.remove();
-
-  const about = (
-    <Layout
-      layout
-      width={1600}
-      height={650}
-      direction={'row'}
-      alignItems={'center'}
-      gap={50}
-      x={40}
-    >
-      <Layout
-        layout
-        width={940}
-        height={'100%'}
-        direction={'column'}
-        alignItems={'start'}
-        justifyContent={'center'}
-        gap={28}
-      >
-        <TitleText
-          ref={aboutItemRefs}
-          text={'Обо мне'}
-          opacity={0}
-        />
-
-        <SubtitleText
-          ref={aboutItemRefs}
-          text={aboutItems[0]}
-          width={900}
-          textAlign={'left'}
-          textWrap
-          fontWeight={700}
-          opacity={0}
-        />
-
-        {aboutItems.slice(1).map(text => (
-          <BodyText
-            ref={aboutItemRefs}
-            text={text}
-            width={900}
-            textAlign={'left'}
-            textWrap
-            opacity={0}
-          />
-        ))}
-      </Layout>
-
-      <MediaPlaceholder
-        ref={aboutMedia}
-        src={eriarsLogo}
-        opacity={0}
-        scale={0.94}
-      />
-    </Layout>
-  );
-
-  content().add(about);
 
   yield* all(
-    about.x(0, 0.55),
-    sequence(
-      0.14,
-      ...aboutItemRefs.map(item => item.opacity(1, 0.45)),
-    ),
-    aboutMedia().opacity(1, 0.5),
+    aboutDossier().opacity(1, 0.45),
+    aboutDossier().scale(1, 0.55),
+    aboutDossier().rotation(-0.8, 0.55),
+    aboutStamp().opacity(0.9, 0.35),
+    aboutMedia().opacity(1, 0.45),
     aboutMedia().scale(1, 0.5),
+    sequence(
+      0.1,
+      ...aboutItemRefs.map(item => item.opacity(1, 0.35)),
+    ),
+  );
+  yield* all(
+    aboutSeal().opacity(0.76, 0.3),
+    aboutSeal().scale(1, 0.4),
+    signature().opacity(0.9, 0.35),
   );
 
-  // При выбранном соглашении beginSlide стоит перед анимацией. Эта точка
-  // удерживает готовый слайд знакомства до следующего нажатия.
   yield* beginSlide('about-ready');
 });
