@@ -16,6 +16,7 @@ import {
 
 import eriarsLogo from '../assets/eriars-logo.png';
 import {
+  BlindsShadow,
   DossierPage,
   EvidenceBoard,
   EvidencePhoto,
@@ -23,6 +24,7 @@ import {
   NewspaperSheet,
   NewspaperText,
   NoirBackground,
+  PushPin,
   RoundSeal,
   RubberStamp,
   TypewriterText,
@@ -31,27 +33,35 @@ import {
 } from '../noir';
 
 const planItems = [
-  'Что такое исключения и зачем они нужны',
-  'Синтаксис try, catch и throw',
-  'Раскрутка стека',
-  'Пример из реального проекта',
-];
-
-const planNotePositions: [number, number][] = [
-  [-500, -95],
-  [475, -75],
-  [-430, 215],
-  [485, 225],
-];
-
-const planNoteRotations = [-2.2, 1.6, 1.4, -1.8];
+  {
+    text: 'Что такое исключения и зачем они нужны',
+    position: [-500, -95] as [number, number],
+    pin: [-500, -170] as [number, number],
+    rotation: -2.2,
+  },
+  {
+    text: 'Синтаксис try, catch и throw',
+    position: [475, -75] as [number, number],
+    pin: [475, -150] as [number, number],
+    rotation: 1.6,
+  },
+  {
+    text: 'Раскрутка стека',
+    position: [-430, 215] as [number, number],
+    pin: [-430, 140] as [number, number],
+    rotation: 1.4,
+  },
+  {
+    text: 'Пример из реального проекта',
+    position: [485, 225] as [number, number],
+    pin: [485, 150] as [number, number],
+    rotation: -1.8,
+  },
+] as const;
 
 const planThreadPoints: [number, number][] = [
   [0, -225],
-  [-500, -170],
-  [475, -150],
-  [-430, 140],
-  [485, 150],
+  ...planItems.map(item => item.pin),
 ];
 
 const dossierFields = [
@@ -138,32 +148,24 @@ export default makeScene2D(function* (view) {
         />
 
         {[-490, 490].map(x => (
-          <Node x={x} y={-105}>
-            <Circle
-              size={25}
-              fill={noirColors.red}
-              shadowColor={'#000000aa'}
-              shadowBlur={9}
-            />
-            <Circle
-              size={8}
-              x={-3}
-              y={-3}
-              fill={'#e0a097'}
-              opacity={0.78}
-            />
-          </Node>
+          <PushPin
+            x={x}
+            y={-105}
+            size={25}
+            color={noirColors.red}
+            highlightOpacity={0.78}
+          />
         ))}
       </NewspaperSheet>
 
       <Node ref={planLayer}>
-        {planItems.map((text, index) => (
+        {planItems.map((item, index) => (
           <NewspaperSheet
             ref={planNotes}
             width={610}
             height={150}
-            position={planNotePositions[index]}
-            rotation={planNoteRotations[index]}
+            position={item.position}
+            rotation={item.rotation}
             opacity={0}
             scale={0.82}
           >
@@ -185,7 +187,7 @@ export default makeScene2D(function* (view) {
               opacity={0.45}
             />
             <NewspaperText
-              text={text}
+              text={item.text}
               width={520}
               y={22}
               fill={noirColors.ink}
@@ -319,6 +321,8 @@ export default makeScene2D(function* (view) {
           opacity={0.5}
         />
       </DossierPage>
+
+      <BlindsShadow width={1920} height={1080} />
     </>,
   );
 

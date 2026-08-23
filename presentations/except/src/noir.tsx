@@ -12,6 +12,7 @@ import {
   Rect,
   RectProps,
   Txt,
+  TxtProps,
   withDefaults,
 } from '@motion-canvas/2d';
 
@@ -61,7 +62,7 @@ export const BlurredArticleText = withDefaults(Txt, {
   lineHeight: 27,
   textAlign: 'left',
   textWrap: true,
-  opacity: 0.5,
+  opacity: 1,
   filters: [blur(2.1)],
 });
 
@@ -250,37 +251,285 @@ export function EvidenceBoard({
   );
 }
 
-export interface NoirSpotlightProps extends RectProps {
+export interface BlindsShadowProps extends RectProps {
   color?: string;
+  slatCount?: number;
+  slatGap?: number;
+  slatHeight?: number;
+  angle?: number;
+  shadowOpacity?: number;
+  softness?: number;
 }
 
-export function NoirSpotlight({
-  color = '#ffe2a8',
+export function BlindsShadow({
+  color = '#000000',
   width = 1500,
   height = 1000,
+  slatCount,
+  slatGap = 50,
+  slatHeight = 10,
+  angle = -11,
+  shadowOpacity = 0.2,
+  softness = 5,
   ...props
-}: NoirSpotlightProps) {
-  const lightWidth = typeof width === 'number' ? width : 1500;
+}: BlindsShadowProps) {
+  const shadowAreaWidth = typeof width === 'number' ? width : 1500;
+  const shadowAreaHeight = typeof height === 'number' ? height : 1000;
+  const shadowWidth = Math.hypot(shadowAreaWidth, shadowAreaHeight) + 300;
+  const shadowCount = slatCount ?? Math.ceil(shadowAreaHeight / slatGap) + 7;
 
   return (
     <Rect
+      zIndex={1000}
       width={width}
       height={height}
-      fill={new Gradient({
-        type: 'radial',
-        from: [-lightWidth * 0.08, 0],
-        to: [-lightWidth * 0.08, 0],
-        fromRadius: 0,
-        toRadius: lightWidth * 0.52,
-        stops: [
-          {offset: 0, color: `${color}38`},
-          {offset: 0.48, color: `${color}1f`},
-          {offset: 0.78, color: `${color}0c`},
-          {offset: 1, color: '#00000000'},
-        ],
-      })}
+      clip
       {...props}
-    />
+    >
+      <Node rotation={angle}>
+        {Array.from({length: shadowCount}, (_, index) => {
+          const center = (shadowCount - 1) / 2;
+          const y = (index - center) * slatGap;
+
+          return (
+            <Rect
+              width={shadowWidth}
+              height={slatHeight}
+              y={y}
+              fill={color}
+              opacity={shadowOpacity}
+              filters={softness > 0 ? [blur(softness)] : []}
+              compositeOperation={'multiply'}
+            />
+          );
+        })}
+      </Node>
+    </Rect>
+  );
+}
+
+export interface CoffeeStainProps extends NodeProps {
+  size?: number;
+  color?: string;
+}
+
+function coffeeArcPoints(
+  radius: number,
+  startAngle: number,
+  endAngle: number,
+  seed: number,
+  offset: [number, number] = [0, 0],
+): [number, number][] {
+  const steps = Math.max(12, Math.ceil((endAngle - startAngle) / 7));
+
+  return Array.from({length: steps + 1}, (_, index) => {
+    const progress = index / steps;
+    const degrees = startAngle + (endAngle - startAngle) * progress;
+    const angle = degrees * Math.PI / 180;
+    const unevenRadius = radius * (
+      1
+      + Math.sin(angle * 3.2 + seed) * 0.032
+      + Math.sin(angle * 8.7 - seed * 1.4) * 0.017
+    );
+    const jitterX = Math.sin(index * 1.83 + seed) * 1.7;
+    const jitterY = Math.cos(index * 1.37 - seed) * 1.5;
+
+    return [
+      offset[0] + Math.cos(angle) * unevenRadius + jitterX,
+      offset[1] + Math.sin(angle) * unevenRadius + jitterY,
+    ];
+  });
+}
+
+export function CoffeeStain({
+  size = 190,
+  color = '#6b3519',
+  ...props
+}: CoffeeStainProps) {
+  return (
+    <Node
+      compositeOperation={'multiply'}
+      {...props}
+    >
+      <Line
+        points={coffeeArcPoints(size * 0.49, -72, 151, 1.3)}
+        stroke={color}
+        lineWidth={9}
+        lineCap={'round'}
+        lineJoin={'round'}
+        opacity={0.34}
+      />
+      <Line
+        points={coffeeArcPoints(
+          size * 0.475,
+          132,
+          304,
+          3.8,
+          [-8, 5],
+        )}
+        stroke={color}
+        lineWidth={6}
+        lineCap={'round'}
+        lineJoin={'round'}
+        opacity={0.42}
+      />
+      <Line
+        points={coffeeArcPoints(
+          size * 0.415,
+          -28,
+          186,
+          6.2,
+          [-12, 1],
+        )}
+        stroke={'#4f260f'}
+        lineWidth={3}
+        lineCap={'round'}
+        lineJoin={'round'}
+        opacity={0.25}
+      />
+      <Line
+        points={coffeeArcPoints(
+          size * 0.505,
+          316,
+          352,
+          8.4,
+          [2, -3],
+        )}
+        stroke={color}
+        lineWidth={4}
+        lineCap={'round'}
+        lineJoin={'round'}
+        opacity={0.25}
+      />
+      <Line
+        points={[
+          [size * 0.33, size * 0.19],
+          [size * 0.4, size * 0.27],
+          [size * 0.43, size * 0.36],
+        ]}
+        stroke={color}
+        lineWidth={7}
+        lineCap={'round'}
+        opacity={0.28}
+      />
+      {[
+        [0.55, 0.32, 0.055, 0.34],
+        [0.44, 0.43, 0.032, 0.28],
+        [-0.52, 0.29, 0.04, 0.3],
+        [-0.61, 0.17, 0.024, 0.22],
+        [0.18, 0.51, 0.028, 0.24],
+      ].map(([x, y, dropSize, opacity]) => (
+        <Circle
+          x={size * x}
+          y={size * y}
+          size={size * dropSize}
+          fill={color}
+          opacity={opacity}
+        />
+      ))}
+    </Node>
+  );
+}
+
+export interface MarkerHighlightProps extends NodeProps {
+  points: [number, number][];
+  color?: string;
+  thickness?: number;
+  start?: LineProps['start'];
+  end?: LineProps['end'];
+}
+
+export function MarkerHighlight({
+  points,
+  color = '#d7b33f',
+  thickness = 38,
+  start = 0,
+  end = 1,
+  ...props
+}: MarkerHighlightProps) {
+  const secondPass = points.map(([x, y], index) => [
+    x + Math.sin(index * 2.1) * 2,
+    y + 3 + Math.cos(index * 1.7) * 2,
+  ] as [number, number]);
+
+  return (
+    <Node {...props}>
+      <Line
+        points={points}
+        stroke={color}
+        lineWidth={thickness}
+        lineCap={'round'}
+        lineJoin={'round'}
+        start={start}
+        end={end}
+        opacity={0.3}
+        compositeOperation={'multiply'}
+      />
+      <Line
+        points={secondPass}
+        stroke={color}
+        lineWidth={thickness * 0.62}
+        lineCap={'round'}
+        lineJoin={'round'}
+        start={start}
+        end={end}
+        opacity={0.13}
+        compositeOperation={'multiply'}
+      />
+    </Node>
+  );
+}
+
+export interface EvidenceCaptionProps extends RectProps {
+  text: TxtProps['text'];
+  label?: string;
+  textRef?: TxtProps['ref'];
+}
+
+export function EvidenceCaption({
+  text,
+  label = 'ВЫВОД',
+  textRef,
+  width = 1000,
+  height = 110,
+  ...props
+}: EvidenceCaptionProps) {
+  const captionWidth = typeof width === 'number' ? width : 1000;
+
+  return (
+    <NewspaperSheet
+      width={width}
+      height={height}
+      textureOpacity={0.76}
+      distress={0.48}
+      {...props}
+    >
+      <RubberStamp
+        text={label}
+        width={150}
+        height={52}
+        x={-captionWidth / 2 + 108}
+        rotation={-4}
+        lineWidth={4}
+      />
+      <TypewriterText
+        ref={textRef}
+        text={text}
+        width={captionWidth - 230}
+        x={70}
+        fill={noirColors.ink}
+        fontSize={22}
+        fontWeight={700}
+        lineHeight={30}
+        textAlign={'center'}
+        textWrap
+      />
+      <PushPin
+        x={captionWidth / 2 - 38}
+        y={-35}
+        size={18}
+      />
+    </NewspaperSheet>
   );
 }
 
@@ -905,6 +1154,37 @@ export interface EvidenceThreadProps extends NodeProps {
   lineRef?: LineProps['ref'];
 }
 
+export interface PushPinProps extends NodeProps {
+  size?: number;
+  color?: string;
+  highlightOpacity?: number;
+}
+
+export function PushPin({
+  size = 22,
+  color = noirColors.red,
+  highlightOpacity = 0.75,
+  ...props
+}: PushPinProps) {
+  return (
+    <Node {...props}>
+      <Circle
+        size={size}
+        fill={color}
+        shadowColor={'#000000aa'}
+        shadowBlur={9}
+      />
+      <Circle
+        size={size * 0.34}
+        x={-size * 0.13}
+        y={-size * 0.13}
+        fill={'#e0a097'}
+        opacity={highlightOpacity}
+      />
+    </Node>
+  );
+}
+
 export function EvidenceThread({
   points,
   color = noirColors.red,
@@ -938,21 +1218,11 @@ export function EvidenceThread({
           shadowBlur={7}
         />
       ) : (
-        <Node position={point}>
-          <Circle
-            size={pinSize}
-            fill={color}
-            shadowColor={'#000000aa'}
-            shadowBlur={9}
-          />
-          <Circle
-            size={pinSize * 0.34}
-            x={-pinSize * 0.13}
-            y={-pinSize * 0.13}
-            fill={'#e0a097'}
-            opacity={0.75}
-          />
-        </Node>
+        <PushPin
+          position={point}
+          size={pinSize}
+          color={color}
+        />
       ))}
     </Node>
   );

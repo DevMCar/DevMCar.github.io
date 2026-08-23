@@ -16,12 +16,11 @@ import {
 } from '@motion-canvas/core';
 
 import {
-  CppCode,
+  CppEvidenceCard,
 } from '../common';
 import {
-  NewspaperSheet,
+  BlindsShadow,
   NoirBackground,
-  RubberStamp,
   TypewriterText,
   noirColors,
   noirFonts,
@@ -34,8 +33,13 @@ Texture loadTexture(std::string_view path) {
     return decodeTexture(file);
 }`;
 
-const finalCodes = [
-  `\
+const variants = [
+  {
+    id: 'return-code',
+    title: 'Код возврата',
+    position: [-405, -195] as [number, number],
+    rotation: -1.8,
+    finalCode: `\
 bool loadTexture(std::string_view path, Texture& result) {
     File file{path};
     if (!file.isOpen())
@@ -44,7 +48,14 @@ bool loadTexture(std::string_view path, Texture& result) {
     result = decodeTexture(file);
     return true;
 }`,
-  `\
+    transform: showReturnCode,
+  },
+  {
+    id: 'special-value',
+    title: 'Специальное значение',
+    position: [405, -195] as [number, number],
+    rotation: 1.3,
+    finalCode: `\
 std::optional<Texture> loadTexture(std::string_view path) {
     File file{path};
     if (!file.isOpen())
@@ -52,7 +63,14 @@ std::optional<Texture> loadTexture(std::string_view path) {
 
     return decodeTexture(file);
 }`,
-  `\
+    transform: showSpecialValue,
+  },
+  {
+    id: 'fallback',
+    title: 'Запасной результат',
+    position: [-405, 195] as [number, number],
+    rotation: 1.1,
+    finalCode: `\
 Texture loadTexture(std::string_view path) {
     File file{path};
     if (!file.isOpen()) {
@@ -62,7 +80,14 @@ Texture loadTexture(std::string_view path) {
 
     return decodeTexture(file);
 }`,
-  `\
+    transform: showFallback,
+  },
+  {
+    id: 'abort',
+    title: 'Завершение программы',
+    position: [405, 195] as [number, number],
+    rotation: -1.5,
+    finalCode: `\
 Texture loadTexture(std::string_view path) {
     File file{path};
     if (!file.isOpen()) {
@@ -72,6 +97,8 @@ Texture loadTexture(std::string_view path) {
 
     return decodeTexture(file);
 }`,
+    transform: showAbort,
+  },
 ] as const;
 
 function fitCodeFontSize(source: string) {
@@ -82,34 +109,6 @@ function fitCodeFontSize(source: string) {
 
   return Math.max(14, Math.min(24, sizeByWidth, sizeByHeight));
 }
-
-const variants = [
-  {
-    id: 'return-code',
-    title: 'Код возврата',
-  },
-  {
-    id: 'special-value',
-    title: 'Специальное значение',
-  },
-  {
-    id: 'fallback',
-    title: 'Запасной результат',
-  },
-  {
-    id: 'abort',
-    title: 'Завершение программы',
-  },
-] as const;
-
-const cardPositions: [number, number][] = [
-  [-405, -195],
-  [405, -195],
-  [-405, 195],
-  [405, 195],
-];
-
-const cardRotations = [-1.8, 1.3, 1.1, -1.5] as const;
 
 function* showReturnCode(code: Code) {
   yield* code.selection(lines(0), 0.25);
@@ -252,13 +251,6 @@ ${insert('        logError(path);\n')}        std::abort();
   yield* code.selection(lines(0, Infinity), 0.3);
 }
 
-const transformations = [
-  showReturnCode,
-  showSpecialValue,
-  showFallback,
-  showAbort,
-];
-
 export default makeScene2D(function* (view) {
   const cards = createRefArray<Rect>();
   const cardTitles = createRefArray<Txt>();
@@ -291,60 +283,25 @@ export default makeScene2D(function* (view) {
 
       <Node y={65}>
         {variants.map((variant, index) => (
-          <NewspaperSheet
+          <CppEvidenceCard
             ref={cards}
-            width={760}
-            height={360}
-            position={cardPositions[index]}
-            rotation={cardRotations[index]}
+            title={variant.title}
+            titleRef={cardTitles}
+            titleOpacity={0}
+            code={initialCode}
+            codeRef={codes}
+            codeFontSize={fitCodeFontSize(initialCode)}
+            caseNumber={`№ ${String(index + 1).padStart(2, '0')}`}
+            stampRotation={index % 2 === 0 ? -5 : 4}
+            position={variant.position}
+            rotation={variant.rotation}
             opacity={0}
             scale={0.92}
-          >
-            <TypewriterText
-              ref={cardTitles}
-              text={variant.title}
-              x={-72}
-              y={-146}
-              width={560}
-              height={42}
-              fill={noirColors.ink}
-              fontSize={24}
-              fontWeight={700}
-              letterSpacing={2}
-              textAlign={'left'}
-              opacity={0}
-            />
-
-            <RubberStamp
-              text={`№ ${String(index + 1).padStart(2, '0')}`}
-              width={128}
-              height={52}
-              x={286}
-              y={-144}
-              rotation={index % 2 === 0 ? -5 : 4}
-              lineWidth={4}
-            />
-
-            <Rect
-              width={724}
-              height={286}
-              y={28}
-              fill={'#10110f'}
-              radius={3}
-              clip
-              shadowColor={'#00000088'}
-              shadowBlur={10}
-            >
-              <CppCode
-                ref={codes}
-                code={initialCode}
-                width={650}
-                fontSize={fitCodeFontSize(initialCode)}
-              />
-            </Rect>
-          </NewspaperSheet>
+          />
         ))}
       </Node>
+
+      <BlindsShadow width={1920} height={1080} />
     </>,
   );
 
@@ -379,18 +336,18 @@ export default makeScene2D(function* (view) {
     yield* beginSlide(`${variant.id}-change`);
 
     yield* all(
-      codes[index].fontSize(fitCodeFontSize(finalCodes[index]), 1.5),
+      codes[index].fontSize(fitCodeFontSize(variant.finalCode), 1.5),
       codes[index].y(30, 1.5),
-      transformations[index](codes[index]),
+      variant.transform(codes[index]),
     );
 
     yield* beginSlide(`${variant.id}-back`);
 
     yield* all(
       codes[index].selection(lines(0, Infinity), 0.3),
-      cards[index].position(cardPositions[index], 0.6),
+      cards[index].position(variant.position, 0.6),
       cards[index].scale(1, 0.6),
-      cards[index].rotation(cardRotations[index], 0.6),
+      cards[index].rotation(variant.rotation, 0.6),
       ...otherCards.map(card => card.opacity(1, 0.4)),
     );
 
